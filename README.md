@@ -56,14 +56,14 @@ run lambda {_callback} with "Skript"
 
 Write a multiline generic lambda as `set <target> to lambda ...:`. The word `condition` is not part of the Skript syntax; it describes how Skript parses this section internally.
 
-For a non-returning multiline lambda, put `-` after the argument list (if any). For a returning multiline lambda, put `+` after the argument list and use `return` in the body:
+For a non-returning multiline lambda, put `-` after the argument list (if any). A multiline lambda with a `return` statement is automatically treated as returning:
 
 ```skript
 set {_task} to lambda-:
     broadcast "working"
     broadcast "still working"
 
-set {_double} to lambda {_value}+:
+set {_double} to lambda {_value}:
     broadcast "doubling %{_value}%"
     return {_value} * 2
 
