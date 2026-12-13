@@ -63,12 +63,13 @@ set {_task} to lambda-:
     broadcast "working"
     broadcast "still working"
 
-set {_double} to lambda {_value}:
+set {_double} to lambda:
+    set {_value} to 5
     broadcast "doubling %{_value}%"
     return {_value} * 2
 
 run lambda {_task}
-set {_result} to run lambda {_double} with 5
+set {_result} to run lambda {_double}
 ```
 
 ## Explicit functional-interface constructors
