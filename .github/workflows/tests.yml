@@ -22,9 +22,6 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
 
-      - name: Validate README
-        run: python3 -m unittest test_readme.py
-
       - name: Check commit marker
         id: marker
         shell: bash
@@ -61,7 +58,7 @@ jobs:
           if [[ -d -tests ]]; then
             cp -R -- -tests/. tests/
           fi
-          python3 test_readme.py --generate tests/readme-examples.test.sk
+          python3 .github/scripts/extract_readme_examples.py > tests/readme-examples.test.sk
 
           install_package() {
             local url="$1"
