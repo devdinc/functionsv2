@@ -37,6 +37,8 @@ For generic `lambda` expressions, the body is interpreted automatically: effect 
 ```skript
 set {_action} to lambda {_value}: - broadcast {_value}
 set {_mapper} to lambda {_value}: + {_value} parsed as number
+run lambda {_action} with "Hello"
+set {_value} to run lambda {_mapper} with "42"
 ```
 
 ## Multiline lambda sections
@@ -49,9 +51,10 @@ set {_callback} to lambda {_value}:
         broadcast "Received %{_value}%"
     else:
         broadcast "No value"
+run lambda {_callback} with "Skript"
 ```
 
-The multiline generic lambda form is written as a condition that assigns the generated function object to the target expression; do not put the literal word `condition` before `set`.
+Write a multiline generic lambda as `set <target> to lambda ...:`. The word `condition` is not part of the Skript syntax; it describes how Skript parses this section internally.
 
 For a non-returning multiline lambda, prefix the section with `-`. For a returning multiline lambda, prefix it with `+` and use `return` in the body:
 
@@ -63,6 +66,9 @@ set {_task} to lambda-:
 set {_double} to lambda+ {_value}:
     broadcast "doubling %{_value}%"
     return {_value} * 2
+
+run lambda {_task}
+set {_result} to run lambda {_double} with 5
 ```
 
 ## Explicit functional-interface constructors
@@ -88,6 +94,9 @@ set {_task} to new runnable:
 set {_double} to new function {_value}:
     broadcast "doubling %{_value}%"
     return {_value} * 2
+
+{_task}.run()
+set {_result} to {_double}.apply(5)
 ```
 
 Returning multiline lambdas require an explicit `return`. Non-returning multiline lambdas should contain effects and no return statement.
@@ -109,6 +118,10 @@ Lambdas support zero, one, or two arguments. More than two parameters are not su
 Use `run lambda` as an expression when you need the return value, or as an effect when you only need to invoke the lambda:
 
 ```skript
+set {_argument} to 5
+set {_function} to lambda {_value}: {_value} * 2
+set {_callback} to lambda {_value}: - broadcast {_value}
+
 set {_result} to run lambda {_function} with {_argument}
 run lambda {_callback} with {_argument}
 ```

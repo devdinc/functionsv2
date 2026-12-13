@@ -22,19 +22,29 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
 
+      - name: Validate README
+        run: python3 -m unittest test_readme.py
+
       - name: Check commit marker
         id: marker
         shell: bash
         run: |
           set -euo pipefail
+          README_CHANGED=false
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             MESSAGE="$(git log -1 --format=%B "${{ github.event.pull_request.head.sha }}")"
+            if git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" | grep -Fxq README.md; then
+              README_CHANGED=true
+            fi
           elif [[ "${{ github.event_name }}" == "push" ]]; then
             MESSAGE="${{ github.event.head_commit.message }}"
+            if git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" | grep -Fxq README.md; then
+              README_CHANGED=true
+            fi
           else
             MESSAGE="[test-paper]"
           fi
-          if [[ "$MESSAGE" == *"[test-paper]"* ]]; then
+          if [[ "$MESSAGE" == *"[test-paper]"* || "$README_CHANGED" == "true" ]]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -51,6 +61,7 @@ jobs:
           if [[ -d -tests ]]; then
             cp -R -- -tests/. tests/
           fi
+          python3 test_readme.py --generate tests/readme-examples.test.sk
 
           install_package() {
             local url="$1"
